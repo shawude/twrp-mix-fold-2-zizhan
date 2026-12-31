@@ -1,0 +1,14 @@
+/out/
+/stock/
+/vendor-input/
+*.img
+*.zip
+*.key
+*.pem
+*.pk8
+*.p12
+*.log
+__pycache__/
+.env
+.DS_Store
+Thumbs.db

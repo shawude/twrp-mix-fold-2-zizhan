@@ -1,0 +1,89 @@
+name: Build TWRP for zizhan
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Device tree revision to check out after the upstream sync
+        required: true
+        default: main
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: twrp-zizhan
+  cancel-in-progress: false
+jobs:
+  recovery:
+    if: github.actor == github.repository_owner && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      ANDROID_ROOT: ${{ github.workspace }}/android
+      REPO_MANIFEST_URL: https://github.com/minimal-manifest-twrp/platform_manifest_twrp_aosp.git
+      MANIFEST_SHA: cb31ddec08f495d3f70631b22140642d0045ba0d
+      TWRP_SHA: 426b747737e7ce9e9e17da5b4d2ba883f296aec7
+      ALLOW_MISSING_DEPENDENCIES: "true"
+      LC_ALL: C.UTF-8
+    steps:
+      - name: Prepare disposable Linux runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          df -h /
+          # Only these preinstalled SDKs on the ephemeral hosted image are unused.
+          sudo rm -rf -- /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift /opt/hostedtoolcache/CodeQL /usr/local/share/chromium
+          sudo apt-get -qq update
+          sudo apt-get install -y --no-install-recommends bc bison build-essential cpio curl flex g++-multilib git git-lfs gnupg gperf libelf-dev libncurses-dev libssl-dev libxml2-utils lz4 lzop python3 python-is-python3 rsync unzip xsltproc zip zlib1g-dev
+          git config --global user.name 'zizhan builder'
+          git config --global user.email 'builder@localhost'
+          git config --global http.version HTTP/1.1
+          git config --global advice.detachedHead false
+          mkdir -p "$ANDROID_ROOT" "$HOME/bin"
+          curl --proto '=https' --retry 3 -fsSL 'https://storage.googleapis.com/git-repo-downloads/repo' -o "$HOME/bin/repo"
+          chmod 0755 "$HOME/bin/repo"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+          df -h /
+      - name: Sync pinned manifest and check TeamWin sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$ANDROID_ROOT"
+          repo init -u "$REPO_MANIFEST_URL" -b twrp-14.1 --depth=1 --no-clone-bundle --no-tags --groups=default,-darwin,-windows
+          test "$(git -C .repo/manifests rev-parse HEAD)" = "$MANIFEST_SHA"
+          repo sync -c --no-tags --no-clone-bundle --retry-fetches=2 -j6 --optimized-fetch ||
+            repo sync -c --no-tags --no-clone-bundle --retry-fetches=2 -j3 --optimized-fetch
+          test "$(git -C bootable/recovery rev-parse HEAD)" = "$TWRP_SHA"
+          repo manifest -r -o "$RUNNER_TEMP/pinned.xml"
+          df -h /
+      - name: Check out the requested device revision
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ inputs.revision }}
+          path: port
+          persist-credentials: false
+      - name: Compile recovery in a dedicated source tree
+        shell: bash
+        run: |
+          set -eo pipefail
+          git -C port rev-parse HEAD | tee "$RUNNER_TEMP/device-commit.txt"
+          bash port/scripts/build.sh "$ANDROID_ROOT" 2>&1 | tee "$RUNNER_TEMP/build.log"
+      - name: Save host logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: host-logs
+          path: |
+            ${{ runner.temp }}/build.log
+            ${{ runner.temp }}/device-commit.txt
+            ${{ runner.temp }}/pinned.xml
+            android/out/error.log
+          if-no-files-found: ignore
+          retention-days: 5
+      - name: Save intermediate image for local assembly
+        uses: actions/upload-artifact@v4
+        with:
+          name: zizhan-build-input
+          path: android/out/target/product/zizhan/recovery.img
+          if-no-files-found: error
+          retention-days: 3
