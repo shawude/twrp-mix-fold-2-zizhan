@@ -1,0 +1,22 @@
+{
+  "lib64/android.hardware.gatekeeper@1.0.so": "df62bf269f253c1d73b6470822ff0d435f6f8d87e19c8e93f22622852572c4fd",
+  "lib64/android.hardware.keymaster@3.0.so": "50d6100cf6c04e38df3fbdb69bcc8f1f8a2f11b03a69b6e7324191b07209b3a1",
+  "lib64/android.hardware.keymaster@4.0.so": "1d2a9dff3f1c770393097e4fbd68c59a3c3272902ce5a3fe6032dbd6b5a4515b",
+  "lib64/android.hardware.keymaster@4.1.so": "3df331dc6e06aadd35e050a11b5a24fe2b1f3ff3da78201694ac0739f8c569c3",
+  "lib64/hw/android.hardware.boot@1.0-impl-1.2-qti.so": "31a592dcce84cd871daa4b09208ca9f22c0d82eefe603a604e106b1c32676e80",
+  "lib64/hw/android.hardware.gatekeeper@1.0-impl-qti.so": "4e0d3b867a1d9a8db054c7e57fe67dd189f463f0bdd72ead5b68990e669944fd",
+  "lib64/libboot_control_qti.so": "3e68d667bfb4b160ae268c1167dba4f745a475ac8913098f66f92bb2566846ee",
+  "lib64/libdrmfs.so": "76a691968e34203282e77714339861668fa4ac0211842a9c72d077eb4f9057df",
+  "lib64/libkeymaster_messages.so": "ac70143bb2c539126f622c8ec932a4785e956b6d6d492f28f9a8cfae49c729c3",
+  "lib64/librecovery_updater.so": "0cd1a6414263aa8711b6a7cca2e27fe674cd59886278bc62790259982981df94",
+  "lib64/librecovery_updater_msm.so": "c741ef2b87880e2c560096d8430b8ebef29bb6dfce9970f905940cf3c3551094",
+  "modules/fts_touch_spi_pri.ko": "a4669092bff667dee6af4fb189fe0ada64015222b0f805ec2cfc4a4507f7dfca",
+  "modules/fts_touch_spi_sec.ko": "ecd0a9b79a0b70c5df87031f6023df128b2695678dcdbfa625c0e9c4b7e96200",
+  "modules/xiaomi_touch.ko": "5d5c0cb47bdd0d4711a2c53faf7741f3397d4e3387f6fc6ca8212667c8db2384",
+  "st_fts_l18.ubin": "8dab076cd3083a5e5591183ef07b488b5531e1444022cce89e2e8a60a08aab2e",
+  "st_fts_l18_sec.ftb": "13bf3f637c30b9193850f72887db0818b90dddef06cb4b40f77daa2b0e1c5b2d",
+  "stm_fts_production_limits_pri.csv": "a813e87ccb86c263daa8e371f7e8756060a68a25bb261a16fa7256a2e2521778",
+  "stm_fts_production_limits_sec.csv": "870a609f9afc992ecddc737348922d5b526562a2be91c7b407c06c4cbc80e48a",
+  "system/lib64/libgatekeeper.so": "d5634e5d0257545d7899f8eeceed87e8044ba389a108fb4bc31622a877b6db47",
+  "system/lib64/libxml2.so": "b258d128d8f575c8191ebd36ea2fa98f50d7fc88a014a069887a6e7c46ae0a7b"
+}
