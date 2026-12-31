@@ -9,7 +9,8 @@ TARGET_BOOTLOADER_BOARD_NAME := taro
 TARGET_NO_BOOTLOADER := true
 TARGET_OTA_ASSERT_DEVICE := zizhan
 TARGET_NO_KERNEL := true
-TARGET_USES_64_BIT_BINDER := true
+# TeamWin libtar and crypto reference the legacy AIDL backend on 14.1.
+NEED_AIDL_NDK_PLATFORM_BACKEND := true
 
 # A dedicated, kernel-free v4 recovery. The original boot and vendor_boot
 # supply the kernel, DTB and first-stage module set.
