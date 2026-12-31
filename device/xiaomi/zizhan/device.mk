@@ -8,7 +8,6 @@ PRODUCT_BUILD_INIT_BOOT_IMAGE := false
 PRODUCT_BUILD_SUPER_PARTITION := false
 PRODUCT_PACKAGES += update_engine_sideload \
     android.hardware.boot@1.2-service \
-    android.hardware.boot@1.2-impl-qti.recovery \
     fastbootd \
     bootctl \
     qcom_decrypt \

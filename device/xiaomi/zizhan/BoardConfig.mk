@@ -62,3 +62,11 @@ TW_MAX_BRIGHTNESS := 4095
 TW_DEFAULT_BRIGHTNESS := 200
 TW_INPUT_BLACKLIST := "fts-pri"
 TW_USE_MODEL_HARDWARE_ID_FOR_DEVICE_ID := true
+TW_NO_SCREEN_TIMEOUT := true
+
+# TeamWin 14.1 links the platform variants in libtar and recovery.
+TW_RECOVERY_ADDITIONAL_RELINK_LIBRARY_FILES += \
+    $(TARGET_OUT_SHARED_LIBRARIES)/android.security.apc-ndk_platform.so \
+    $(TARGET_OUT_SHARED_LIBRARIES)/android.security.authorization-ndk_platform.so \
+    $(TARGET_OUT_SHARED_LIBRARIES)/android.security.maintenance-ndk_platform.so \
+    $(TARGET_OUT_SHARED_LIBRARIES)/android.system.keystore2-V1-ndk_platform.so
