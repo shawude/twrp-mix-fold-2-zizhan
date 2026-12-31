@@ -22,6 +22,6 @@ export OUT_DIR=out
 unset ANDROID_ROOT
 source build/envsetup.sh
 lunch twrp_zizhan-ap2a-user
-m -j4 recoveryimage
+NINJA_ARGS="-k 16" m -j4 recoveryimage
 test -s out/target/product/zizhan/recovery.img
 sha256sum out/target/product/zizhan/recovery.img
