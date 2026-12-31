@@ -1,0 +1,33 @@
+diff --git a/twrpinstall/twinstall.cpp b/twrpinstall/twinstall.cpp
+--- a/twrpinstall/twinstall.cpp
++++ b/twrpinstall/twinstall.cpp
+@@ -235,7 +235,7 @@
+ }
+ 
+ int TWinstall_zip(const char* path, int* wipe_cache, bool check_for_digest) {
+-	int ret_val, unmount_system = 1, reflashtwrp = 0;
++	int ret_val, unmount_system = 1;
+ 
+ 	gui_msg(Msg("installing_zip=Installing zip file '{1}'")(path));
+ 	if (strlen(path) < 9 || strncmp(path, "/sideload", 9) != 0) {
+@@ -335,17 +335,15 @@
+ 				PartitionManager.UnMount_By_Path("/vendor", false);
+ 			if (!system_mount_state)
+ 				PartitionManager.UnMount_By_Path(PartitionManager.Get_Android_Root_Path(), false);
++			// Keep cleanup above, but leave the slot and recovery alone on failure.
++			if (ret_val != INSTALL_SUCCESS)
++				return ret_val;
+ 			if (android::base::GetBoolProperty("ro.virtual_ab.enabled", false)) {
+ 				PartitionManager.Unlock_Block_Partitions();
+ 				PartitionManager.Prepare_All_Super_Volumes();
+ 				gui_warn("mount_vab_partitions=Devices on super may not mount until rebooting recovery.");
+ 			}
+ 			gui_warn("flash_ab_reboot=To flash additional zips, please reboot recovery to switch to the updated slot.");
+-			DataManager::GetValue(TW_AUTO_REFLASHTWRP_VAR, reflashtwrp);
+-			if (reflashtwrp) {
+-			twrpRepacker repacker;
+-			repacker.Flash_Current_Twrp();
+-			}
+ 		} else {
+ 			std::string binary_name("ui.xml");
+ 			ZipEntry64 binary_entry;
