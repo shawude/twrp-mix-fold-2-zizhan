@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: Apache-2.0
+import /init.recovery.qcom_decrypt.rc
+
+on init
+    setprop sys.usb.configfs 1
+    setprop sys.usb.controller ${ro.boot.usbcontroller:-a600000.dwc3}
+    symlink /dev/block/platform/soc/1d84000.ufshc /dev/block/bootdevice
+    write /proc/sys/kernel/firmware_config/force_sysfs_fallback 1
+
+on early-boot
+    wait /sys/class/backlight/panel1-backlight/brightness 3
+    write /sys/class/backlight/panel1-backlight/brightness 200
+    insmod /system/lib/modules/xiaomi_touch.ko
+    insmod /system/lib/modules/fts_touch_spi_pri.ko
+    insmod /system/lib/modules/fts_touch_spi_sec.ko
+    wait /sys/class/touch/touch_dev/enable_touch_raw 2
+    write /sys/class/touch/touch_dev/enable_touch_raw 0

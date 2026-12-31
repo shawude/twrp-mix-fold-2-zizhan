@@ -1,0 +1,75 @@
+diff --git a/twrpinstall/twinstall.cpp b/twrpinstall/twinstall.cpp
+index 6abccea..45c6172 100644
+--- a/twrpinstall/twinstall.cpp
++++ b/twrpinstall/twinstall.cpp
+@@ -154,7 +154,7 @@ static int Prepare_Update_Binary(ZipArchiveHandle Zip) {
+ 
+ 
+ static int Run_Update_Binary(const char *path, int* wipe_cache, zip_type ztype) {
+-	int ret_val, pipe_fd[2], status, zip_verify;
++	int ret_val, pipe_fd[2], status;
+ 	char buffer[1024];
+ 	FILE* child_data;
+ 	pipe(pipe_fd);
+@@ -191,7 +191,6 @@ static int Run_Update_Binary(const char *path, int* wipe_cache, zip_type ztype)
+ 
+ 	*wipe_cache = 0;
+ 
+-	DataManager::GetValue(TW_SIGNED_ZIP_VERIFY_VAR, zip_verify);
+ 	child_data = fdopen(pipe_fd[0], "r");
+ 	while (fgets(buffer, sizeof(buffer), child_data) != NULL) {
+ 		char* command = strtok(buffer, " \n");
+@@ -204,10 +203,7 @@ static int Run_Update_Binary(const char *path, int* wipe_cache, zip_type ztype)
+ 			float fraction_float = strtof(fraction_char, NULL);
+ 			int seconds_float = strtol(seconds_char, NULL, 10);
+ 
+-			if (zip_verify)
+-				DataManager::ShowProgress(fraction_float * (1 - VERIFICATION_PROGRESS_FRACTION), seconds_float);
+-			else
+-				DataManager::ShowProgress(fraction_float, seconds_float);
++			DataManager::ShowProgress(fraction_float * (1 - VERIFICATION_PROGRESS_FRACTION), seconds_float);
+ 		} else if (strcmp(command, "set_progress") == 0) {
+ 			char* fraction_char = strtok(NULL, " \n");
+ 			float fraction_float = strtof(fraction_char, NULL);
+@@ -239,7 +235,7 @@ static int Run_Update_Binary(const char *path, int* wipe_cache, zip_type ztype)
+ }
+ 
+ int TWinstall_zip(const char* path, int* wipe_cache, bool check_for_digest) {
+-	int ret_val, zip_verify = 1, unmount_system = 1, reflashtwrp = 0;
++	int ret_val, unmount_system = 1, reflashtwrp = 0;
+ 
+ 	gui_msg(Msg("installing_zip=Installing zip file '{1}'")(path));
+ 	if (strlen(path) < 9 || strncmp(path, "/sideload", 9) != 0) {
+@@ -257,9 +253,6 @@ int TWinstall_zip(const char* path, int* wipe_cache, bool check_for_digest) {
+ 
+ 	DataManager::GetValue(TW_UNMOUNT_SYSTEM, unmount_system);
+ 
+-#ifndef TW_OEM_BUILD
+-	DataManager::GetValue(TW_SIGNED_ZIP_VERIFY_VAR, zip_verify);
+-#endif
+ 	DataManager::SetProgress(0);
+ 
+ 	auto package = Package::CreateMemoryPackage(path);
+@@ -267,7 +260,8 @@ int TWinstall_zip(const char* path, int* wipe_cache, bool check_for_digest) {
+ 		return INSTALL_CORRUPT;
+ 	}
+ 
+-	if (zip_verify) {
++	// Every installation path must authenticate the ZIP before opening it.
++	{
+ 		gui_msg("verify_zip_sig=Verifying zip signature...");
+ 		static constexpr const char* CERTIFICATE_ZIP_FILE = "/system/etc/security/otacerts.zip";
+ 		std::vector<Certificate> loaded_keys = LoadKeysFromZipfile(CERTIFICATE_ZIP_FILE);
+diff --git a/twrpinstall/install.cpp b/twrpinstall/install.cpp
+index d270d26..6479733 100644
+--- a/twrpinstall/install.cpp
++++ b/twrpinstall/install.cpp
+@@ -745,7 +745,7 @@ bool verify_package(Package* package) {
+   if (err != VERIFY_SUCCESS) {
+     LOG(ERROR) << "Signature verification failed";
+     LOG(ERROR) << "error: " << kZipVerificationFailure;
+-  //   return false;
++    return false;
+   }
+   return true;
+ }
